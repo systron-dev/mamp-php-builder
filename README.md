@@ -32,11 +32,11 @@ MAMP PRO v6.9 no longer ships updated PHP packages — this fills the gap.
 MAMP Pro enumerates PHP versions by matching the install path against
 `^/Applications/MAMP/bin/php/php[578]\.[0-9]\.[0-9]{1,2}/bin$` — the patch component must
 be digits only, with no suffix. Pre-releases therefore install under their **numeric**
-name: `8.6.0` → `php8.6.0`. A directory named `php8.6.0` works from the command line
+name: `8.6.1` → `php8.6.1`. A directory named `php8.6.1` works from the command line
 but never appears in the MAMP Pro version list.
 
-Newer archives already unpack into `php8.6.0/`. Older ones carry a suffixed
-top-level directory (e.g. `php8.6.0/`). Renaming that directory alone is **not**
+Newer archives already unpack into `php8.6.1/`. Older ones carry a suffixed
+top-level directory (e.g. `php8.6.1/`). Renaming that directory alone is **not**
 sufficient — the prefix is baked into `bin/php` and `bin/php-cgi`, so the CLI would
 load no `php.ini` and `extension_dir` would point at a missing path. See the fix-up
 recipe in [BUILD.md](BUILD.md#install-directory-naming); rebuilding with the current
@@ -119,7 +119,7 @@ Host environments used for builds in this repo:
 | Deployment target | 12.0 | 12.0 |
 | MAMP | 6.9 at `/Applications/MAMP` | 6.9 at `/Applications/MAMP` |
 
-Override the target when building for an older floor, e.g. `MACOSX_DEPLOYMENT_TARGET=13.0 bash build-php-mamp.sh 8.5.13` — all build scripts read it, defaulting to `12.0`.
+Override the target when building for an older floor, e.g. `MACOSX_DEPLOYMENT_TARGET=13.0 bash build-php-mamp.sh 8.5.14` — all build scripts read it, defaulting to `12.0`.
 
 The latest `x86_64` artifacts were built on a Mac mini 6-core Intel running macOS Sequoia 15 (15.8.1). They carry the same `minos 12.0` deployment target.
 
@@ -129,14 +129,14 @@ The latest `x86_64` artifacts were built on a Mac mini 6-core Intel running macO
 |-----|-----------|---------|
 | 5.6.40 (EOL) | gd, sqlite3, pdo_sqlite, apcu, igbinary, imagick, memcached, oauth, redis, ssh2, uploadprogress, xdebug, yaml, opcache (via `build-legacy-php.sh` + `build-legacy-ext56.sh`; xsl omitted) | macOS 12.0+ (arm64 & x86_64) |
 | 7.4.33 (EOL) | gd, sqlite3, pdo_sqlite, apcu, igbinary, imagick, memcached, oauth, redis, ssh2, uploadprogress, xdebug, yaml, opcache (via `build-legacy-php.sh` + `build-legacy-ext.sh`; xsl omitted) | macOS 12.0+ (arm64 & x86_64) |
-| 8.2.36 | apcu, igbinary, imagick, mcrypt, memcached, oauth, redis, ssh2, tidy, uploadprogress, xdebug, yaml, opcache, pgsql, pdo_pgsql, sysvsem, sysvshm, sysvmsg, shmop, ffi, dba, gmp, amqp, protobuf, mongodb, xsl/exslt, gd/avif | macOS 12.0+ (arm64 & x86_64) |
-| 8.3.37 | same as above | macOS 12.0+ (arm64 & x86_64) |
-| 8.4.28 | same as above | macOS 12.0+ (arm64 & x86_64) |
-| 8.5.13 | same as above (opcache static/built-in; xdebug 3.5.3, oauth 2.0.10, memcached 3.4.0) | macOS 12.0+ (arm64 & x86_64) |
-| 8.6.0 | apcu, igbinary, imagick, mcrypt, memcached, oauth, redis, ssh2, tidy, uploadprogress, xdebug, yaml, opcache (static), pgsql, pdo_pgsql, sysvsem, sysvshm, sysvmsg, shmop, ffi, dba, gmp, amqp, protobuf, mongodb, xsl/exslt, gd/avif (via `ext86` + `build-extra-ext.sh`; imap excluded for security) | macOS 12.0+ (arm64 & x86_64) |
+| 8.2.37 | apcu, igbinary, imagick, mcrypt, memcached, oauth, redis, ssh2, tidy, uploadprogress, xdebug, yaml, opcache, pgsql, pdo_pgsql, sysvsem, sysvshm, sysvmsg, shmop, ffi, dba, gmp, amqp, protobuf, mongodb, xsl/exslt, gd/avif | macOS 12.0+ (arm64 & x86_64) |
+| 8.3.38 | same as above | macOS 12.0+ (arm64 & x86_64) |
+| 8.4.29 | same as above | macOS 12.0+ (arm64 & x86_64) |
+| 8.5.14 | same as above (opcache static/built-in; xdebug 3.5.3, oauth 2.0.10, memcached 3.4.0) | macOS 12.0+ (arm64 & x86_64) |
+| 8.6.1 | apcu, igbinary, imagick, mcrypt, memcached, oauth, redis, ssh2, tidy, uploadprogress, xdebug, yaml, opcache (static), pgsql, pdo_pgsql, sysvsem, sysvshm, sysvmsg, shmop, ffi, dba, gmp, amqp, protobuf, mongodb, xsl/exslt, gd/avif (via `ext86` + `build-extra-ext.sh`; imap excluded for security) | macOS 12.0+ (arm64 & x86_64) |
 
 **GD image formats:**
-- **`8.2.36`–`8.6.0`:** GIF (read/create), JPEG, PNG, WebP, AVIF, BMP, WBMP, XBM, TGA (read), plus FreeType (`imagick.so` is also included).
+- **`8.2.37`–`8.6.1`:** GIF (read/create), JPEG, PNG, WebP, AVIF, BMP, WBMP, XBM, TGA (read), plus FreeType (`imagick.so` is also included).
 - **`7.4.33`:** GIF (read/create), JPEG, PNG, WebP, BMP, WBMP, XBM, TGA (read), plus FreeType.
 - **`5.6.40`:** GIF (read/create), JPEG, PNG, WebP, WBMP, XBM, plus FreeType.
 
@@ -144,7 +144,7 @@ The latest `x86_64` artifacts were built on a Mac mini 6-core Intel running macO
 > **Legacy PHP (`5.6.40` / `7.4.33`) Security Notice:** Both versions are End-of-Life (EOL) and link OpenSSL 1.1.1w. Although built from community security-backport branches (`shivammathur/php-src-backports`, latest backports pulled **2026-11-19**), they are **not** upstream-supported and must only be used for local legacy testing — never expose them to untrusted networks or production.
 
 > [!NOTE]
-> **MAMP PRO GUI Compatibility:** MAMP PRO v6.x GUI lists all numeric-only version directories (including `8.5.x` and `8.6.0`); only pre-release/RC suffixes (e.g. `php8.6.0RC1`) are filtered out.
+> **MAMP PRO GUI Compatibility:** MAMP PRO v6.x GUI lists all numeric-only version directories (including `8.5.x` and `8.6.1`); only pre-release/RC suffixes (e.g. `php8.6.1RC1`) are filtered out.
 
 `configure-mamp-ini.py` enables every shared extension it finds in the version's extension
 directory. **xdebug is the exception** — its `zend_extension` line is written commented out to
@@ -173,7 +173,7 @@ Both backport branches include the CVE-2023-0662 multipart DoS fix; `php.ini` pi
 
 ## Security
 
-All five packaged builds — PHP 8.2.36, 8.3.37, 8.4.28, 8.5.13, and 8.6.0 — include the
+All five packaged builds — PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14, and 8.6.1 — include the
 2026-11-19 security release fixes:
 - **[CVE-2026-129289](https://www.cve.org/CVERecord?id=CVE-2026-129289)** (CVSS 9.2): PHP-FPM FastCGI request smuggling via unread `php://input`
 - **[CVE-2026-126714](https://www.cve.org/CVERecord?id=CVE-2026-126714)** ("phpAfterShell"): File-based session handler race/TOCTOU deserialization RCE

@@ -133,7 +133,7 @@ fetch_pecl mongodb 2.5.8
 fetch_pecl amqp 2.2.0
 fetch_pecl protobuf 5.36.2
 
-VERSIONS=("8.2.36" "8.3.37" "8.4.28" "8.5.13" "8.6.0")
+VERSIONS=("8.2.37" "8.3.38" "8.4.29" "8.5.14" "8.6.1")
 for ver in "${VERSIONS[@]}"; do
   php_src="$SRC/php-$ver"
   if [ ! -d "$php_src" ]; then
@@ -141,7 +141,7 @@ for ver in "${VERSIONS[@]}"; do
     curl -fsSL "https://www.php.net/distributions/php-$ver.tar.gz" | tar xz -C "$SRC"
   fi
   extra_cf=""
-  [ "$ver" = "8.6.0" ] && extra_cf="-include $SCRIPT_DIR/php86-compat.h"
+  [ "$ver" = "8.6.1" ] && extra_cf="-include $SCRIPT_DIR/php86-compat.h"
 
   build_ext_for_ver "$ver" "ffi"      "$php_src/ext/ffi"  "" "$extra_cf" || true
   build_ext_for_ver "$ver" "dba"      "$php_src/ext/dba"  "--enable-dba=shared --with-cdb --with-inifile --with-flatfile" "$extra_cf" || true

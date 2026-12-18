@@ -20,10 +20,15 @@ versions = {
     "8.5.11": "no-debug-non-zts-20250925",
     "8.6.0RC3": "no-debug-non-zts-20260924",
     "8.2.36": "no-debug-non-zts-20220829",
+    "8.2.37": "no-debug-non-zts-20220829",
     "8.3.37": "no-debug-non-zts-20230831",
+    "8.3.38": "no-debug-non-zts-20230831",
     "8.4.28": "no-debug-non-zts-20240924",
+    "8.4.29": "no-debug-non-zts-20240924",
     "8.5.13": "no-debug-non-zts-20250925",
+    "8.5.14": "no-debug-non-zts-20250925",
     "8.6.0": "no-debug-non-zts-20261112",
+    "8.6.1": "no-debug-non-zts-20261112",
 }
 
 # MAMP Pro only lists version dirs whose name is numeric-only (phpX.Y.Z), so RC
@@ -32,7 +37,7 @@ versions = {re.sub(r"^(\d+\.\d+\.\d+).*", r"\1", k): v for k, v in versions.item
 
 base_ver = next(
     (v for v in ("8.2.35", "8.2.0") if os.path.isdir(f"/Applications/MAMP/bin/php/php{v}/conf")),
-    "8.2.35",
+    "8.2.36",
 )
 base_pkg = f"php{base_ver}"
 base_dir = f"/Applications/MAMP/bin/php/{base_pkg}/conf"

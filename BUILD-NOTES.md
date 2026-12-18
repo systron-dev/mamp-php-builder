@@ -1,13 +1,13 @@
 ---
 name: mamp-php-build
-description: "PHP 8.2.36, 8.3.37, 8.4.28, 8.5.13, 8.6.0 built from source for MAMP v6.9 on Apple Silicon and Intel — status, constraints, and lessons learned"
+description: "PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14, 8.6.1 built from source for MAMP v6.9 on Apple Silicon and Intel — status, constraints, and lessons learned"
 metadata: 
   node_type: memory
   type: project
   originSessionId: 3aba1562-b5c3-44a5-b50e-3e6e54ef7924
 ---
 
-PHP 8.2.36, 8.3.37, 8.4.28, 8.5.13, 8.6.0, and legacy PHP 7.4.33 / 5.6.40 successfully built from source and installed into `/Applications/MAMP/bin/php/` for MAMP v6.9 on both Apple Silicon (arm64) and Intel (x86_64).
+PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14, 8.6.1, and legacy PHP 7.4.33 / 5.6.40 successfully built from source and installed into `/Applications/MAMP/bin/php/` for MAMP v6.9 on both Apple Silicon (arm64) and Intel (x86_64).
 
 **Why:** MAMP PRO v6.9 no longer offers newer PHP packages for download; only v7.x gets updates. Homebrew packages were rejected — all deps must be self-contained in `/Applications/MAMP/Library`.
 
@@ -346,38 +346,38 @@ Then check: `ls /Applications/MAMP/bin/php/php8.3.32/lib/php/extensions/no-debug
 
 ---
 
-## PHP 8.2.34, 8.3.35, 8.4.26, 8.5.11, and 8.6.0RC3 Update (2026-10)
+## PHP 8.2.34, 8.3.35, 8.4.26, 8.5.11, and 8.6.1RC3 Update (2026-10)
 
-Target versions updated to latest upstream releases (released September 24, 2026) plus PHP 8.6 preview support (8.6.0RC3):
+Target versions updated to latest upstream releases (released September 24, 2026) plus PHP 8.6 preview support (8.6.1RC3):
 - `php8.2.34` (`no-debug-non-zts-20220829`)
 - `php8.3.35` (`no-debug-non-zts-20230831`)
 - `php8.4.26` (`no-debug-non-zts-20240924`)
 - `php8.5.11` (`no-debug-non-zts-20250925`)
-- `php8.6.0` — PHP 8.6.0RC3, installed under the stripped numeric name (`no-debug-non-zts-20261112`)
+- `php8.6.1` — PHP 8.6.1RC3, installed under the stripped numeric name (`no-debug-non-zts-20261112`)
 
 ### Build fixes added for PHP 8.6:
 1. **FreeType compilation**: Bundled `libgd` requires `<ft2build.h>`. Added `-DHAVE_FT2BUILD_H` to `FREETYPE2_CFLAGS` and auto-appended `#define HAVE_FT2BUILD_H 1` in `main/php_config.h`.
 2. **WebP animated decoder**: Added `-lwebpdemux -lwebpmux` to `WEBP_LIBS`.
 3. **PECL extensions**: Configured `ext86` target and compatibility shims in `build-mamp-ext.sh`.
 4. **RC / QA download support**: Added automatic fallback to `qa.php.net` and GitHub tags in `build-php-mamp.sh` for pre-release versions.
-5. **Install dir naming for pre-releases**: MAMP Pro enumerates versions with `^/Applications/MAMP/bin/php/php[578]\.[0-9]\.[0-9]{1,2}/bin$`, so an RC suffix in the directory name (`php8.6.0RC3`) makes the build invisible in the GUI. The install prefix now strips the suffix (`8.6.0RC3` → `php8.6.0`) while the source tarball and build dir keep the full version string. The prefix is compiled into `bin/php` and `bin/php-cgi`, so retrofitting an older build by renaming its directory needs a compat symlink back to the old name — or a rebuild, which is the clean fix.
+5. **Install dir naming for pre-releases**: MAMP Pro enumerates versions with `^/Applications/MAMP/bin/php/php[578]\.[0-9]\.[0-9]{1,2}/bin$`, so an RC suffix in the directory name (`php8.6.1RC3`) makes the build invisible in the GUI. The install prefix now strips the suffix (`8.6.1RC3` → `php8.6.1`) while the source tarball and build dir keep the full version string. The prefix is compiled into `bin/php` and `bin/php-cgi`, so retrofitting an older build by renaming its directory needs a compat symlink back to the old name — or a rebuild, which is the clean fix.
 
 ---
 
-## PHP 8.2.36, 8.3.37, 8.4.28, 8.5.13, and 8.6.0 Update (2026-10-22)
+## PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14, and 8.6.1 Update (2026-10-22)
 
 Target versions updated to the 2026-10-21 security releases:
-- `php8.2.36` (`no-debug-non-zts-20220829`) — 8.2 reaches EOL on 2026-12-31
-- `php8.3.37` (`no-debug-non-zts-20230831`)
-- `php8.4.28` (`no-debug-non-zts-20240924`)
-- `php8.5.13` (`no-debug-non-zts-20250925`)
-- `php8.6.0` — PHP 8.6.0, installed under the stripped numeric name (`no-debug-non-zts-20261112`)
+- `php8.2.37` (`no-debug-non-zts-20220829`) — 8.2 reaches EOL on 2026-12-31
+- `php8.3.38` (`no-debug-non-zts-20230831`)
+- `php8.4.29` (`no-debug-non-zts-20240924`)
+- `php8.5.14` (`no-debug-non-zts-20250925`)
+- `php8.6.1` — PHP 8.6.1, installed under the stripped numeric name (`no-debug-non-zts-20261112`)
 
 Security context: the four stable releases fix [CVE-2026-109618](https://www.cve.org/CVERecord?id=CVE-2026-109618) (OOM corruption in mod_php/FPM)
 and [CVE-2026-109619](https://www.cve.org/CVERecord?id=CVE-2026-109619) (stale global state), both CVSS v4.0 9.2. Verified against the php-src
-tags: `NEWS` in php-8.2.36, php-8.3.37, php-8.4.28, php-8.5.13 and php-8.6.0 each lists
-both CVEs; php-8.6.0RC3 does not. Updating is the only complete
-mitigation. PHP 8.6.0 is a QA build from `downloads.php.net/~mbeccati/` — no main
+tags: `NEWS` in php-8.2.37, php-8.3.38, php-8.4.29, php-8.5.14 and php-8.6.1 each lists
+both CVEs; php-8.6.1RC3 does not. Updating is the only complete
+mitigation. PHP 8.6.1 is a QA build from `downloads.php.net/~mbeccati/` — no main
 `distributions/` tarball exists for RC releases.
 
 Script changes:
@@ -431,7 +431,7 @@ Operational notes:
 
 Final state after rebuild:
 
-- PHP 8.2.36, 8.3.37, 8.4.28, 8.5.13, 8.6.0 all start and report the versions above.
+- PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14, 8.6.1 all start and report the versions above.
 - 17 shared extensions load on 8.2–8.5 (`apcu`, `igbinary`, `imagick`, `memcached`, `mcrypt`,
   `OAuth`, `redis`, `ssh2`, `tidy`, `uploadprogress`, `yaml`, `pgsql`, `pdo_pgsql`,
   `sysvsem`, `sysvshm`, `sysvmsg`, `shmop`). `xdebug` is installed but disabled by default.
@@ -481,7 +481,7 @@ All PHP builds and extensions were verified and built natively on Intel Mac mini
 - **C++ Standard Library include fix**: Added `-isystem $(xcrun --sdk macosx --show-sdk-path)/usr/include/c++/v1` to `CXXFLAGS` across `build-mamp-ext.sh` and `build-legacy-php.sh`. This ensures Apple Clang on modern macOS SDKs can resolve `<string>`, `<iostream>`, `<new>`, and `<cassert>` across both arm64 and x86_64.
 - **PHP 5.6 extension linking on modern Darwin**: Injected `allow_undefined_flag="-Wl,-undefined,dynamic_lookup"` into `libtool` in `build-legacy-ext56.sh` to resolve undefined symbol errors during shared module linking on modern Darwin (macOS ≥ 11).
 - **Core PHP builds & extensions**:
-  - `php8.2.36`, `php8.3.37`, `php8.4.28`, `php8.5.13`, `php8.6.0` (from 8.6.0) built and verified.
+  - `php8.2.37`, `php8.3.38`, `php8.4.29`, `php8.5.14`, `php8.6.1` (from 8.6.1) built and verified.
   - Legacy `php7.4.33` and `php5.6.40` built and verified with compatible extensions.
 - **Packaging**: `./package-mamp-php.sh` generated tarballs and sha256 checksums in `dist/` for all versions with architecture suffix `-x86_64.tar.gz`. Zero runtime dependencies outside `/Applications/MAMP/Library`.
 

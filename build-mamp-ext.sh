@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build missing PHP extensions for MAMP PHP 8.2.36, 8.3.37, 8.4.28, 8.5.13
+# Build missing PHP extensions for MAMP PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14
 # All deps built from source — no Homebrew dependencies
 # Usage: ./build-mamp-ext.sh [target]
 # Targets: all | deps | ext | <specific> (see case block at bottom)
@@ -11,11 +11,11 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # ── Paths ─────────────────────────────────────────────────────────────────────
 MAMP=/Applications/MAMP
 MAMPLIB=$MAMP/Library
-PHP82=$MAMP/bin/php/php8.2.36
-PHP83=$MAMP/bin/php/php8.3.37
-PHP84=$MAMP/bin/php/php8.4.28
-PHP85=$MAMP/bin/php/php8.5.13
-PHP86=$MAMP/bin/php/php8.6.0
+PHP82=$MAMP/bin/php/php8.2.37
+PHP83=$MAMP/bin/php/php8.3.38
+PHP84=$MAMP/bin/php/php8.4.29
+PHP85=$MAMP/bin/php/php8.5.14
+PHP86=$MAMP/bin/php/php8.6.1
 EXT82=$PHP82/lib/php/extensions/no-debug-non-zts-20220829
 EXT83=$PHP83/lib/php/extensions/no-debug-non-zts-20230831
 EXT84=$PHP84/lib/php/extensions/no-debug-non-zts-20240924
@@ -118,12 +118,14 @@ preflight() {
   [ -f "$MAMPLIB/lib/libcrypto.a" ] || { err "Missing $MAMPLIB/lib/libcrypto.a — build OpenSSL 3 first"; fail=1; }
   # Static libs must be native; a Library tree populated on the other arch fails late.
   [ $fail -eq 0 ] && require_native_mamp_libs "$MAMPLIB"
-  [ -x "$PHP82/bin/phpize" ]        || { err "Missing $PHP82/bin/phpize"; fail=1; }
-  [ -x "$PHP83/bin/phpize" ]        || { err "Missing $PHP83/bin/phpize"; fail=1; }
-  [ -x "$PHP84/bin/phpize" ]        || { err "Missing $PHP84/bin/phpize"; fail=1; }
-  [ -x "$PHP85/bin/phpize" ]        || { err "Missing $PHP85/bin/phpize"; fail=1; }
-  if [ "$TARGET" = "ext86" ] || [ -d "$PHP86" ]; then
-    [ -x "$PHP86/bin/phpize" ]      || { err "Missing $PHP86/bin/phpize"; fail=1; }
+  if [ "$TARGET" != "deps" ]; then
+    [ -x "$PHP82/bin/phpize" ]        || { err "Missing $PHP82/bin/phpize"; fail=1; }
+    [ -x "$PHP83/bin/phpize" ]        || { err "Missing $PHP83/bin/phpize"; fail=1; }
+    [ -x "$PHP84/bin/phpize" ]        || { err "Missing $PHP84/bin/phpize"; fail=1; }
+    [ -x "$PHP85/bin/phpize" ]        || { err "Missing $PHP85/bin/phpize"; fail=1; }
+    if [ "$TARGET" = "ext86" ] || [ -d "$PHP86" ]; then
+      [ -x "$PHP86/bin/phpize" ]      || { err "Missing $PHP86/bin/phpize"; fail=1; }
+    fi
   fi
   [ $fail -eq 0 ] || exit 1
 
@@ -682,7 +684,7 @@ build_yaz_ext() {
 
 build_sysv_ext() {
   log "── sysvsem + sysvshm + sysvmsg + shmop (from PHP source) ──"
-  for PHP_VER in 8.2.36 8.3.37 8.4.28 8.5.13; do
+  for PHP_VER in 8.2.37 8.3.38 8.4.29 8.5.14; do
     local php_src="$SRC/php-$PHP_VER"
     local php_src_alt="$BUILD/php-$PHP_VER"
     if [ -d "$php_src_alt" ] && [ ! -d "$php_src" ]; then
@@ -698,16 +700,16 @@ build_sysv_ext() {
 
   for ext in sysvsem sysvshm sysvmsg shmop; do
     log "  ── $ext ──"
-    _build_ext_one "$PHP82" "$EXT82" "$SRC/php-8.2.36/ext/$ext" ""
-    _build_ext_one "$PHP83" "$EXT83" "$SRC/php-8.3.37/ext/$ext" ""
-    _build_ext_one "$PHP84" "$EXT84" "$SRC/php-8.4.28/ext/$ext" ""
-    _build_ext_one "$PHP85" "$EXT85" "$SRC/php-8.5.13/ext/$ext"  ""
+    _build_ext_one "$PHP82" "$EXT82" "$SRC/php-8.2.37/ext/$ext" ""
+    _build_ext_one "$PHP83" "$EXT83" "$SRC/php-8.3.38/ext/$ext" ""
+    _build_ext_one "$PHP84" "$EXT84" "$SRC/php-8.4.29/ext/$ext" ""
+    _build_ext_one "$PHP85" "$EXT85" "$SRC/php-8.5.14/ext/$ext"  ""
   done
 }
 
 build_sysv_ext_86() {
   log "── sysvsem + sysvshm + sysvmsg + shmop (PHP 8.6 only) ──"
-  local PHP_VER="8.6.0"
+  local PHP_VER="8.6.1"
   local php_src="$SRC/php-$PHP_VER"
   local php_src_alt="$BUILD/php-$PHP_VER"
   if [ -d "$php_src_alt" ] && [ ! -d "$php_src" ]; then
@@ -729,7 +731,7 @@ build_sysv_ext_86() {
 build_pgsql_ext() {
   log "── pgsql + pdo_pgsql (from PHP source) ──"
   # These are bundled extensions — need PHP source tree
-  for PHP_VER in 8.2.36 8.3.37 8.4.28 8.5.13; do
+  for PHP_VER in 8.2.37 8.3.38 8.4.29 8.5.14; do
     local php_src="$SRC/php-$PHP_VER"
     # PHP build trees in /tmp/php-build are also valid sources
     local php_src_alt="$BUILD/php-$PHP_VER"
@@ -750,14 +752,14 @@ build_pgsql_ext() {
   export LIBS="-lpq -lpgcommon -lpgport -lssl -lcrypto -lz"
 
   local rc=0
-  _build_ext_one "$PHP82" "$EXT82" "$SRC/php-8.2.36/ext/pgsql"     "--with-pgsql=$DEPS" || rc=$?
-  _build_ext_one "$PHP83" "$EXT83" "$SRC/php-8.3.37/ext/pgsql"     "--with-pgsql=$DEPS" || rc=$?
-  _build_ext_one "$PHP84" "$EXT84" "$SRC/php-8.4.28/ext/pgsql"     "--with-pgsql=$DEPS" || rc=$?
-  _build_ext_one "$PHP85" "$EXT85" "$SRC/php-8.5.13/ext/pgsql"      "--with-pgsql=$DEPS" || rc=$?
-  _build_ext_one "$PHP82" "$EXT82" "$SRC/php-8.2.36/ext/pdo_pgsql" "--with-pdo-pgsql=$DEPS" || rc=$?
-  _build_ext_one "$PHP83" "$EXT83" "$SRC/php-8.3.37/ext/pdo_pgsql" "--with-pdo-pgsql=$DEPS" || rc=$?
-  _build_ext_one "$PHP84" "$EXT84" "$SRC/php-8.4.28/ext/pdo_pgsql" "--with-pdo-pgsql=$DEPS" || rc=$?
-  _build_ext_one "$PHP85" "$EXT85" "$SRC/php-8.5.13/ext/pdo_pgsql"  "--with-pdo-pgsql=$DEPS" || rc=$?
+  _build_ext_one "$PHP82" "$EXT82" "$SRC/php-8.2.37/ext/pgsql"     "--with-pgsql=$DEPS" || rc=$?
+  _build_ext_one "$PHP83" "$EXT83" "$SRC/php-8.3.38/ext/pgsql"     "--with-pgsql=$DEPS" || rc=$?
+  _build_ext_one "$PHP84" "$EXT84" "$SRC/php-8.4.29/ext/pgsql"     "--with-pgsql=$DEPS" || rc=$?
+  _build_ext_one "$PHP85" "$EXT85" "$SRC/php-8.5.14/ext/pgsql"      "--with-pgsql=$DEPS" || rc=$?
+  _build_ext_one "$PHP82" "$EXT82" "$SRC/php-8.2.37/ext/pdo_pgsql" "--with-pdo-pgsql=$DEPS" || rc=$?
+  _build_ext_one "$PHP83" "$EXT83" "$SRC/php-8.3.38/ext/pdo_pgsql" "--with-pdo-pgsql=$DEPS" || rc=$?
+  _build_ext_one "$PHP84" "$EXT84" "$SRC/php-8.4.29/ext/pdo_pgsql" "--with-pdo-pgsql=$DEPS" || rc=$?
+  _build_ext_one "$PHP85" "$EXT85" "$SRC/php-8.5.14/ext/pdo_pgsql"  "--with-pdo-pgsql=$DEPS" || rc=$?
 
   unset LDFLAGS LIBS
   restore_mamp_ssl
@@ -899,13 +901,13 @@ build_mcrypt_ext_85() {
 
 build_pgsql_ext_85() {
   log "── pgsql + pdo_pgsql (PHP 8.5 only) ──"
-  local php_src="$SRC/php-8.5.13"
-  local php_src_alt="$BUILD/php-8.5.13"
+  local php_src="$SRC/php-8.5.14"
+  local php_src_alt="$BUILD/php-8.5.14"
   if [ -d "$php_src_alt" ] && [ ! -d "$php_src" ]; then
     ln -sf "$php_src_alt" "$php_src"
   elif [ ! -d "$php_src" ]; then
-    log "  fetch PHP 8.5.13 source..."
-    curl -fsSL "https://www.php.net/distributions/php-8.5.13.tar.gz" | tar xz -C "$SRC"
+    log "  fetch PHP 8.5.14 source..."
+    curl -fsSL "https://www.php.net/distributions/php-8.5.14.tar.gz" | tar xz -C "$SRC"
   fi
   hide_mamp_ssl
   export LDFLAGS="-L$DEPS/lib -L$MAMPLIB/lib"
@@ -1047,13 +1049,13 @@ build_mcrypt_ext_86() {
 
 build_pgsql_ext_86() {
   log "── pgsql + pdo_pgsql (PHP 8.6 only) ──"
-  local php_src="$SRC/php-8.6.0"
-  local php_src_alt="$BUILD/php-8.6.0"
+  local php_src="$SRC/php-8.6.1"
+  local php_src_alt="$BUILD/php-8.6.1"
   if [ -d "$php_src_alt" ] && [ ! -d "$php_src" ]; then
     ln -sf "$php_src_alt" "$php_src"
   elif [ ! -d "$php_src" ]; then
-    log "  fetch PHP 8.6.0 source..."
-    curl -fsSL "https://www.php.net/distributions/php-8.6.0.tar.gz" | tar xz -C "$SRC"
+    log "  fetch PHP 8.6.1 source..."
+    curl -fsSL "https://www.php.net/distributions/php-8.6.1.tar.gz" | tar xz -C "$SRC"
   fi
   hide_mamp_ssl
   export LDFLAGS="-L$DEPS/lib -L$MAMPLIB/lib"
