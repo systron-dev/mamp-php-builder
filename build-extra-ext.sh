@@ -101,7 +101,9 @@ build_ext_for_ver() {
   local ldflags="-arch $ARCH -mmacosx-version-min=$MACOSX_DEPLOYMENT_TARGET -L$DEPS/lib -L$MAMPLIB/lib"
 
   "$php_dir/bin/phpize" >/dev/null
-  PKG_CONFIG_PATH="$DEPS/lib/pkgconfig:$MAMPLIB/lib/pkgconfig" \
+  hide_openssl_dylibs "$MAMPLIB/lib"
+  trap 'restore_openssl_dylibs "$MAMPLIB/lib"' RETURN
+  PKG_CONFIG_LIBDIR="$DEPS/lib/pkgconfig:$MAMPLIB/lib/pkgconfig" \
     CFLAGS="$cflags" CXXFLAGS="$cflags" LDFLAGS="$ldflags" \
     ./configure --with-php-config="$php_dir/bin/php-config" $conf_flags >/dev/null
   make -j"$NCPU" >/dev/null
@@ -112,8 +114,12 @@ build_ext_for_ver() {
     rm -rf "$work"
     return 1
   fi
+  if ! MAMPLIB="$MAMPLIB/lib" normalize_module_links "$so_file"; then
+    log "ERROR: $ext_name.so for php$ver has non-portable dependencies"
+    rm -rf "$work"
+    return 1
+  fi
   cp "$so_file" "$ext_dir/${ext_name}.so"
-  MAMPLIB="$MAMPLIB/lib" normalize_module_links "$ext_dir/${ext_name}.so"
   rm -rf "$work"
 
   # Enable in php.ini and php.ini.temp if not already present
@@ -146,7 +152,7 @@ for ver in "${VERSIONS[@]}"; do
   build_ext_for_ver "$ver" "ffi"      "$php_src/ext/ffi"  "" "$extra_cf" || true
   build_ext_for_ver "$ver" "dba"      "$php_src/ext/dba"  "--enable-dba=shared --with-cdb --with-inifile --with-flatfile" "$extra_cf" || true
   build_ext_for_ver "$ver" "gmp"      "$php_src/ext/gmp"  "--with-gmp=$DEPS" "$extra_cf" || true
-  build_ext_for_ver "$ver" "mongodb"  "$SRC/mongodb-2.5.8" "" "$extra_cf" || true
+  build_ext_for_ver "$ver" "mongodb"  "$SRC/mongodb-2.5.8" "--with-mongodb-zstd=no" "$extra_cf" || true
   build_ext_for_ver "$ver" "amqp"     "$SRC/amqp-2.2.0"   "--with-librabbitmq-dir=$DEPS" "$extra_cf" || true
   build_ext_for_ver "$ver" "protobuf" "$SRC/protobuf-5.36.2" "" "$extra_cf" || true
 done
