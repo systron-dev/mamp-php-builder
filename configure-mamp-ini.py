@@ -71,7 +71,11 @@ SHARED_EXTS = [
 # Optional extensions built by build-extra-ext.sh: emitted commented out so
 # users can enable them manually without loading them by default.
 OPTIONAL_EXTS = [
-    "ffi", "dba", "gmp", "amqp", "protobuf", "mongodb",
+    "ffi", "dba", "gmp", "amqp", "protobuf",
+]
+# Optional extensions enabled whenever their module exists.
+ENABLED_OPTIONAL_EXTS = [
+    "mongodb",
 ]
 # php.ini.temp uses MAMP_*_MAMP markers so MAMP PRO can toggle these in its GUI.
 MAMP_MARKERS = {
@@ -88,6 +92,24 @@ def ext_available(version, ext_hash, name):
     path = f"/Applications/MAMP/bin/php/php{version}/lib/php/extensions/{ext_hash}/{name}.so"
     return os.path.exists(path)
 
+def ensure_enabled_ext(content, name):
+    """Enable extension=<name>.so whether the block was rebuilt or inherited."""
+    line = f"extension={name}.so"
+    if re.search(rf"(?m)^{re.escape(line)}$", content):
+        return content
+    commented = re.compile(rf"(?m)^(?:MAMP_\w+_MAMP)?;extension={re.escape(name)}\.so$")
+    if commented.search(content):
+        return commented.sub(line, content, count=1)
+    for anchor_pat in (
+        r"(?m)^(?:MAMP_\w+_MAMP)?extension=shmop\.so$",
+        r"(?m)^(?:MAMP_\w+_MAMP)?extension=.*\.so$",
+    ):
+        matches = list(re.finditer(anchor_pat, content))
+        if matches:
+            pos = matches[-1].end()
+            return content[:pos] + "\n" + line + content[pos:]
+    return content.rstrip("\n") + "\n" + line + "\n"
+
 def build_ini_ext_block(version, ext_hash):
     """Enable every shared extension actually present; comment out absent ones."""
     lines = []
@@ -97,6 +119,9 @@ def build_ini_ext_block(version, ext_hash):
     for name in OPTIONAL_EXTS:
         if ext_available(version, ext_hash, name):
             lines.append(f";extension={name}.so")
+    for name in ENABLED_OPTIONAL_EXTS:
+        if ext_available(version, ext_hash, name):
+            lines.append(f"extension={name}.so")
     if ext_available(version, ext_hash, "xdebug"):
         lines.append(f';zend_extension="/Applications/MAMP/bin/php/php{version}/lib/php/extensions/{ext_hash}/xdebug.so"')
         lines.append("; xdebug.mode=debug")
@@ -112,6 +137,9 @@ def build_temp_ext_block(version, ext_hash):
     for name in OPTIONAL_EXTS:
         if ext_available(version, ext_hash, name):
             lines.append(f";extension={name}.so")
+    for name in ENABLED_OPTIONAL_EXTS:
+        if ext_available(version, ext_hash, name):
+            lines.append(f"extension={name}.so")
     if ext_available(version, ext_hash, "xdebug"):
         lines.append(f';zend_extension="/Applications/MAMP/bin/php/php{version}/lib/php/extensions/{ext_hash}/xdebug.so"')
         lines.append("; xdebug.mode=debug")
@@ -159,19 +187,24 @@ extension=pdo_pgsql.so
 
     # For PHP 8.5.x and 8.6.x opcache is static, so we comment out its loading in php.ini
     if version.startswith("8.5.") or version.startswith("8.6."):
-        new_php_ini = new_php_ini.replace(
-            f'zend_extension="/Applications/MAMP/bin/php/php{version}/lib/php/extensions/{ext_hash}/opcache.so"',
-            f';zend_extension="/Applications/MAMP/bin/php/php{version}/lib/php/extensions/{ext_hash}/opcache.so"'
+        opcache_line = f'zend_extension="/Applications/MAMP/bin/php/php{version}/lib/php/extensions/{ext_hash}/opcache.so"'
+        new_php_ini = re.sub(
+            rf"(?m)^;*{re.escape(opcache_line)}$",
+            lambda _m: f";{opcache_line}",
+            new_php_ini,
         )
 
     if old_ext_block_ini in new_php_ini:
         new_php_ini = new_php_ini.replace(old_ext_block_ini, new_ext_block_ini)
     else:
         print(f"Warning: Old extension block not found in php.ini for {version}!")
-        
+
     if version.startswith("8.4.") or version.startswith("8.5.") or version.startswith("8.6."):
         new_php_ini = new_php_ini.replace("session.sid_length = 26", ";session.sid_length = 26")
         new_php_ini = new_php_ini.replace("session.sid_bits_per_character = 5", ";session.sid_bits_per_character = 5")
+
+    if ext_available(version, ext_hash, "mongodb"):
+        new_php_ini = ensure_enabled_ext(new_php_ini, "mongodb")
 
     with open(os.path.join(target_dir, "php.ini"), "w") as f:
         f.write(new_php_ini)
@@ -206,6 +239,9 @@ MAMP_Redis_MAMPextension=redis.so
         new_php_ini_temp = new_php_ini_temp.replace(old_ext_block_temp, new_ext_block_temp)
     else:
         print(f"Warning: Old extension block not found in php.ini.temp for {version}!")
+
+    if ext_available(version, ext_hash, "mongodb"):
+        new_php_ini_temp = ensure_enabled_ext(new_php_ini_temp, "mongodb")
 
     if version.startswith("8.4.") or version.startswith("8.5.") or version.startswith("8.6."):
         new_php_ini_temp = new_php_ini_temp.replace("session.sid_length = 26", ";session.sid_length = 26")
