@@ -485,3 +485,43 @@ All PHP builds and extensions were verified and built natively on Intel Mac mini
   - Legacy `php7.4.33` and `php5.6.40` built and verified with compatible extensions.
 - **Packaging**: `./package-mamp-php.sh` generated tarballs and sha256 checksums in `dist/` for all versions with architecture suffix `-x86_64.tar.gz`. Zero runtime dependencies outside `/Applications/MAMP/Library`.
 
+---
+
+## PHP 8.2.37–8.6.1 Refresh, MongoDB Linkage Fix & v1.6 Release (2026-12-19)
+
+Rebuilt and packaged all five security-baseline versions for `arm64` and `x86_64`
+(Intel packages built natively on the Mac mini), enabled MongoDB by default, and
+published GitHub release **v1.6**.
+
+Security fixes in the 2026-12-17 releases (present in `NEWS` of 8.2.37, 8.3.38, 8.4.29,
+8.5.14 and 8.6.1; JIT/OPcache entries are 8.2–8.5 only because the 8.6 branch changed):
+
+- **CVE-2026-151113** / GHSA-6mvj-rw88-vq2q — PHP Apache module use-after-free during internal redirects
+- **CVE-2026-150630** / GHSA-q3c8-9r63-7m6r — Apache module memory corruption after aborted included script
+- **CVE-2024-8928** / GHSA-626f-5vcj-8h2p — Temporary files left behind by aborted requests can fill the disk
+- **CVE-2026-150739** / GHSA-2cjx-4p9f-p5vq — Unbounded loop in `DateTimeZone::getTransitions()` DoS
+- **CVE-2026-150387** / GHSA-q8fm-p8fx-h6r6 — PHP-FPM sample status page XSS via status values
+- **CVE-2026-151070** / GHSA-2pc2-jj6q-5rph — MySQL string escaping bypass with gb18030 (SQL injection)
+- **CVE-2026-151083** / GHSA-588p-2r25-9crr — Mysqlnd over-reads in greeting and column definition packets
+- **CVE-2026-150691** / GHSA-72xx-jh52-448m — JIT memory corruption after process terminated during compilation (8.2–8.5)
+- **CVE-2026-150690** / GHSA-846w-7xwm-8x7c — OPcache shared cache type confusion crash (8.2–8.5)
+- **CVE-2026-151112** / GHSA-jh9v-8282-q3w8 — PDO Firebird BLOB fetch can return uninitialized memory
+- **CVE-2026-150728** / GHSA-8mvj-9vcm-2r68 — Session files handler leaks path existence in strict mode
+- **CVE-2026-151055** / GHSA-m3cq-rxj5-32q9 — SOAP WSDL schema self-referential attribute can crash PHP
+- **CVE-2026-151056** / GHSA-2j6r-mvv5-p6pf — SOAP WSDL schema group references without depth limit can crash PHP
+- **CVE-2026-128988** / GHSA-8w5p-3fr7-83xp — Shell escaping bypass with legacy charsets (command injection)
+- **CVE-2026-150185** / GHSA-m3cg-vcm6-v2vc — Stale multibyte state in shell escaping can hang ZTS builds
+
+Fixes:
+- `build-extra-ext.sh`: confine `pkg-config` to MAMP/ext-deps prefixes, disable MongoDB zstd so
+  MacPorts `/opt/local/lib/libzstd.1.dylib` is not linked, hide MAMP's dynamic OpenSSL 1.0
+  symlinks while building so modules link OpenSSL 3.6.5 statically, and fail before install
+  when `normalize_module_links` finds non-portable dependencies. Rebuilt `mongodb.so` for all
+  five versions; verified no `/opt/local` deps, valid codesign, zero undefined SSL symbols.
+- `configure-mamp-ini.py`: enable `extension=mongodb.so` whenever `mongodb.so` exists; fix
+  double-commented opcache line on 8.5/8.6. Regenerated all installed 8.2–8.6 configs.
+- Verified `mongodb`, `pgsql`/`pdo_pgsql` (libpq 16.3 static) and `imagick`
+  (ImageMagick 7.1.1-33 static) on all arm64 builds and inside all arm64/x86_64 archives.
+- `AGENTS.md`: documented pre-build (`ext-deps`, static AVIF/libpq) and post-build
+  (`php -v` across all versions) checks.
+

@@ -174,7 +174,24 @@ Both backport branches include the CVE-2023-0662 multipart DoS fix; `php.ini` pi
 ## Security
 
 All five packaged builds — PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14, and 8.6.1 — include the
-2026-11-19 security release fixes:
+2026-12-17 security release fixes:
+- **[CVE-2026-151113](https://www.cve.org/CVERecord?id=CVE-2026-151113)** / [GHSA-6mvj-rw88-vq2q](https://github.com/php/php-src/security/advisories/GHSA-6mvj-rw88-vq2q): PHP Apache module use-after-free during internal redirects
+- **[CVE-2026-150630](https://www.cve.org/CVERecord?id=CVE-2026-150630)** / [GHSA-q3c8-9r63-7m6r](https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r): PHP Apache module memory corruption after an included script is aborted
+- **[CVE-2024-8928](https://www.cve.org/CVERecord?id=CVE-2024-8928)** / [GHSA-626f-5vcj-8h2p](https://github.com/php/php-src/security/advisories/GHSA-626f-5vcj-8h2p): Temporary files left behind by aborted requests can fill the disk
+- **[CVE-2026-150739](https://www.cve.org/CVERecord?id=CVE-2026-150739)** / [GHSA-2cjx-4p9f-p5vq](https://github.com/php/php-src/security/advisories/GHSA-2cjx-4p9f-p5vq): Unbounded loop in `DateTimeZone::getTransitions()` denial of service
+- **[CVE-2026-150387](https://www.cve.org/CVERecord?id=CVE-2026-150387)** / [GHSA-q8fm-p8fx-h6r6](https://github.com/php/php-src/security/advisories/GHSA-q8fm-p8fx-h6r6): PHP-FPM sample status page XSS via status values inserted as HTML
+- **[CVE-2026-151070](https://www.cve.org/CVERecord?id=CVE-2026-151070)** / [GHSA-2pc2-jj6q-5rph](https://github.com/php/php-src/security/advisories/GHSA-2pc2-jj6q-5rph): MySQL string escaping bypass with gb18030 charset (SQL injection)
+- **[CVE-2026-151083](https://www.cve.org/CVERecord?id=CVE-2026-151083)** / [GHSA-588p-2r25-9crr](https://github.com/php/php-src/security/advisories/GHSA-588p-2r25-9crr): Mysqlnd over-reads in greeting and column definition packets
+- **[CVE-2026-150691](https://www.cve.org/CVERecord?id=CVE-2026-150691)** / [GHSA-72xx-jh52-448m](https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m): JIT memory corruption after a process is terminated during compilation (8.2–8.5)
+- **[CVE-2026-150690](https://www.cve.org/CVERecord?id=CVE-2026-150690)** / [GHSA-846w-7xwm-8x7c](https://github.com/php/php-src/security/advisories/GHSA-846w-7xwm-8x7c): OPcache shared cache type confusion can crash PHP workers (8.2–8.5)
+- **[CVE-2026-151112](https://www.cve.org/CVERecord?id=CVE-2026-151112)** / [GHSA-jh9v-8282-q3w8](https://github.com/php/php-src/security/advisories/GHSA-jh9v-8282-q3w8): PDO Firebird BLOB fetch can return uninitialized memory
+- **[CVE-2026-150728](https://www.cve.org/CVERecord?id=CVE-2026-150728)** / [GHSA-8mvj-9vcm-2r68](https://github.com/php/php-src/security/advisories/GHSA-8mvj-9vcm-2r68): Session files handler leaks path existence in strict mode
+- **[CVE-2026-151055](https://www.cve.org/CVERecord?id=CVE-2026-151055)** / [GHSA-m3cq-rxj5-32q9](https://github.com/php/php-src/security/advisories/GHSA-m3cq-rxj5-32q9): SOAP WSDL schema self-referential attribute can crash PHP
+- **[CVE-2026-151056](https://www.cve.org/CVERecord?id=CVE-2026-151056)** / [GHSA-2j6r-mvv5-p6pf](https://github.com/php/php-src/security/advisories/GHSA-2j6r-mvv5-p6pf): SOAP WSDL schema group references without depth limit can crash PHP
+- **[CVE-2026-128988](https://www.cve.org/CVERecord?id=CVE-2026-128988)** / [GHSA-8w5p-3fr7-83xp](https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp): Shell escaping bypass with legacy charsets (command injection)
+- **[CVE-2026-150185](https://www.cve.org/CVERecord?id=CVE-2026-150185)** / [GHSA-m3cg-vcm6-v2vc](https://github.com/php/php-src/security/advisories/GHSA-m3cg-vcm6-v2vc): Stale multibyte state in shell escaping can hang ZTS builds
+
+These builds also include the earlier security fixes:
 - **[CVE-2026-129289](https://www.cve.org/CVERecord?id=CVE-2026-129289)** (CVSS 9.2): PHP-FPM FastCGI request smuggling via unread `php://input`
 - **[CVE-2026-126714](https://www.cve.org/CVERecord?id=CVE-2026-126714)** ("phpAfterShell"): File-based session handler race/TOCTOU deserialization RCE
 - **[CVE-2026-129474](https://www.cve.org/CVERecord?id=CVE-2026-129474)** / **[CVE-2026-129496](https://www.cve.org/CVERecord?id=CVE-2026-129496)**: Use-after-free in magic method backtraces and timezone caches

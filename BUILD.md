@@ -83,14 +83,21 @@ MAMP runs as a bundled app. All libraries must live inside `/Applications/MAMP/L
 
 ## Security baseline
 
-The current target set is the 2026-10-21 security release. All of
-`8.2.36`, `8.3.37`, `8.4.28`, `8.5.13` and `8.6.0` contain the fixes for:
+The current target set is the 2026-12-17 security release. All of
+`8.2.37`, `8.3.38`, `8.4.29`, `8.5.14` and `8.6.1` contain the fixes for:
 
+- **2026-12-17 security releases** — all 15 CVE/GHSA entries listed in
+  [README.md § Security](README.md#security) (Apache module UAF/memory corruption,
+  DateTimeZone DoS, FPM status XSS, MySQL/Mysqlnd escaping and over-reads, JIT/OPcache
+  memory corruption on 8.2–8.5, PDO Firebird, session path leak, SOAP WSDL, shell
+  escaping, legacy temporary file cleanup)
 - **[CVE-2026-109618](https://www.cve.org/CVERecord?id=CVE-2026-109618)** — OOM corruption in mod_php/FPM
 - **[CVE-2026-109619](https://www.cve.org/CVERecord?id=CVE-2026-109619)** — stale global state
+- Earlier 2026-11-19 release fixes (CVE-2026-129289, CVE-2026-126714, CVE-2026-129474,
+  CVE-2026-129496, CVE-2026-129538, CVE-2026-129291, CVE-2026-129292, CVE-2026-128090)
 
-Both are CVSS v4.0 9.2. Upstream confirmation: the `NEWS` file in each php-src tag lists
-the CVEs (`php-8.6.0RC3` does not). Do not package older 8.2–8.6 targets.
+Upstream confirmation: the `NEWS` file in each php-src tag lists the CVEs. Do not package
+older 8.2–8.6 targets.
 
 ## Prerequisites
 
