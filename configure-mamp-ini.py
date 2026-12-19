@@ -36,8 +36,8 @@ versions = {
 versions = {re.sub(r"^(\d+\.\d+\.\d+).*", r"\1", k): v for k, v in versions.items()}
 
 base_ver = next(
-    (v for v in ("8.2.35", "8.2.0") if os.path.isdir(f"/Applications/MAMP/bin/php/php{v}/conf")),
-    "8.2.36",
+    (v for v in ("8.2.37", "8.2.35", "8.2.0") if os.path.isdir(f"/Applications/MAMP/bin/php/php{v}/conf")),
+    "8.2.37",
 )
 base_pkg = f"php{base_ver}"
 base_dir = f"/Applications/MAMP/bin/php/{base_pkg}/conf"
